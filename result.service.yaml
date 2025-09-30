@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: service
+metadata:
+  name: result-service
+  namespace: default
+spec:
+  selector: #le Service doit explicitement savoir quels pods il doit exposer
+    app: result

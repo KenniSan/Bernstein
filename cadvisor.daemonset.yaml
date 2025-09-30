@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: DaemonSet #qui doit tourner sur tout les noeuds
+
+metadata:
+  name: cadvisor
+  namespace: kube-system
+  labels:
+    k8s-apps: cadvisor
+
+spec: #c'est la définition de la config du daemonset, ainsi que de son comportement et de la gestion de ses pods
+  selector:
+    matchLabels:
+      k8s-apps: cadvisor #On précise quels labels doivent correspondre pour que le pod appartienne à ce DaemonSet. (k8s-apps: cadvisor en l'occurence)
+  template: #c'est pour définire le model que le daemonset va créer sur chaque noeud
+    metadata:
+      labels:
+        k8s-apps: cadvisor
+    spec:
+      hostNetwork: true
+      containers:
+      - name: cadvisor
+        image: gcr.io/cadvisor/cadvisor:latest
+        ports:
+        - containerPort: 8080
+          hostPort: 8080
+        resources:
+          limits:
+            cpu: 200m
+            memory: 200Mi
+
+        volumeMounts:
+        - name: rootfs
+          mountPath: /rootfs:ro
+        - name: var-run
+          mountPath: /var/run:ro
+        - name: sys
+          mountPath: /sys:ro
+        - name: docker
+          mountPath: /var/lib/docker:ro
+
+      volumes: # Cette section définit les volumes que le pod peut utiliser. autrement dit des repertoires du noeud hôte auxquels le pods peut acceder.
+      - name: rootfs # Permet à cAdvisor de voir toute la structure du système de fichiers.
+        hostPath:
+          path: /
+      - name: var-run # Contient les sockets Docker, nécessaires pour lire l’activité des conteneurs.
+        hostPath:
+          path: /var/run
+      - name: sys # Contient des informations sur le matériel, CPU, mémoire et réseau, pour la surveillance système.
+        hostPath:
+          path: /sys
+      - name: docker # Contient les fichiers des conteneurs Docker, images, layers, etc. permet à cAdvisor de collecter des métriques sur tous les conteneurs.
+        hostPath:
+          path: /var/lib/docker

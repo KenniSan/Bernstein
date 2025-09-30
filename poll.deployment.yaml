@@ -1,0 +1,27 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: poll-deployment
+  namespace: default
+spec:
+  replicas: 2  # sert a crer 2 pods et 2 container poll (1 dans chaque)
+  selector: #indique à Kubernetes quels Pods sont gérés par ce Deployment.
+    matchLabels:
+      app: poll
+  template:
+    metadata:
+      labels:
+        app: poll
+    spec:
+      containers:
+      - name: poll
+        image: epitechcontent/t-dop-600-poll:k8s
+        resources:
+          limits:
+            memory: "128Mi" #Si ton conteneur essaie d’utiliser plus de mémoire que ça, Kubernetes peut le tuer (OOMKilled).
+        ports:
+        - containerPort: 80 # pour exposer vers l'exterieur 
+        envFrom:
+        - configMapRef:
+            name: poll-config

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service #fournit l'adresse pour acceder au pod a l'int du cluster
+metadata:
+  name: result-service
+  namespace: default
+spec:
+  selector: #le Service doit explicitement savoir quels pods il doit exposer
+    app: result
+  ports:
+    - protocol: TCP
+      port: 80       # Port exposé dans le cluster
+      targetPort: 80 # Port du conteneur
+

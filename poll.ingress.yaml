@@ -1,0 +1,47 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: poll-ingress
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: traefik
+spec:
+  rules:
+  - host: poll.dop.io
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: poll-service
+            port:
+              number: 80
+
+
+
+
+#L’Ingress fait correspondre ce domaine au Service Kubernetes.
+
+#Le Service envoie ensuite la requête vers le bon po
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

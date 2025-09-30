@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: result-deployment
+  namespace: default
+spec:
+  replicas: 2   # 2 Pods identiques
+  selector:
+    matchLabels:
+      app: result
+  template:
+    metadata:
+      labels:
+        app: result
+    spec:
+      containers:
+      - name: result
+        image: epitechcontent/t-dop-600-result:k8s
+        ports:
+        - containerPort: 80
+        envFrom:
+        - configMapRef:
+            name: result-config
+        - secretRef:
+            name: result-secret
+        resources:
+          limits:
+            memory: "128Mi"
